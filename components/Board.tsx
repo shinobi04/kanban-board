@@ -8,6 +8,7 @@ import {
   DragOverEvent,
   DragStartEvent,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   closestCorners,
@@ -25,6 +26,19 @@ import { SearchBar } from './SearchBar';
 
 export function Board() {
   const hydrated = useHydrated();
+
+  if (!hydrated) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center bg-slate-50">
+        <div className="text-slate-400">Loading...</div>
+      </div>
+    );
+  }
+
+  return <BoardInner />;
+}
+
+function BoardInner() {
   const [editingCard, setEditingCard] = useState<Card | null>(null);
   const [deletingCard, setDeletingCard] = useState<Card | null>(null);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
@@ -43,6 +57,12 @@ export function Board() {
     useSensor(PointerSensor, {
       activationConstraint: {
         distance: 8,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 0,
+        tolerance: 3,
       },
     })
   );
@@ -125,25 +145,19 @@ export function Board() {
 
   const allCards = STATUSES.flatMap(getCardsByStatus);
 
-  if (!hydrated) {
-    return (
-      <div className="h-screen flex flex-col items-center justify-center bg-slate-50">
-        <div className="text-slate-400">Loading...</div>
-      </div>
-    );
-  }
-
   return (
     <div className="h-screen flex flex-col bg-slate-50">
-      <header className="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200">
-        <button
-          onClick={handleAddCard}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer font-medium text-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Add Card
-        </button>
-        <h1 className="text-xl font-bold text-slate-900">Kanban Board</h1>
+      <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 py-3 bg-white border-b border-slate-200">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            onClick={handleAddCard}
+            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer font-medium text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Card
+          </button>
+          <h1 className="text-xl font-bold text-slate-900">Kanban Board</h1>
+        </div>
         <SearchBar />
       </header>
 
@@ -154,7 +168,7 @@ export function Board() {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex-1 flex gap-4 p-6 overflow-x-auto">
+        <div className="flex-1 flex flex-col md:flex-row gap-4 p-4 overflow-y-auto md:overflow-visible">
           {STATUSES.map((status) => (
             <Column
               key={status}

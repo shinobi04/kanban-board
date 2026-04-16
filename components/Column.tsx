@@ -26,7 +26,7 @@ export function Column({
 
   return (
     <div
-      className={`flex flex-col w-80 min-w-80 rounded-xl ${COLUMN_BG[status]} ${
+      className={`flex flex-col w-full md:w-80 md:min-w-80 rounded-xl ${COLUMN_BG[status]} ${
         isOver ? 'ring-2 ring-blue-400 ring-inset' : ''
       }`}
     >
